@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Verification Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+        }
+        
+        .result p {
+            margin: 5px 0;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .latest-name {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .latest-name strong {
+            color: #856404;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Name Verification Application</h1>
+        
+        <div class="app-grid">
+            <!-- Name Generator -->
+            <div class="card">
+                <h2>Target Name Generator</h2>
+                <div class="form-group">
+                    <label for="prompt">Enter a prompt to generate a name:</label>
+                    <textarea id="prompt" placeholder="e.g., Generate a random Arabic sounding name with an Al and ibn both involved. The name shouldn't be longer than 5 words."></textarea>
+                </div>
+                <button id="generateBtn" onclick="generateName()">Generate Target Name</button>
+                <div id="generateResult" class="result"></div>
+            </div>
+            
+            <!-- Name Verifier -->
+            <div class="card">
+                <h2>Name Verifier</h2>
+                <div id="latestNameDisplay" class="latest-name" style="display: none;">
+                    <strong>Latest Target Name:</strong> <span id="latestName"></span>
+                </div>
+                <div class="form-group">
+                    <label for="candidateName">Enter candidate name to verify:</label>
+                    <input type="text" id="candidateName" placeholder="e.g., Tlyer Bilha">
+                </div>
+                <button id="verifyBtn" onclick="verifyName()">Verify Name</button>
+                <div id="verifyResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load latest target name on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLatestName();
+        });
+        
+        async function generateName() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const btn = document.getElementById('generateBtn');
+            const resultDiv = document.getElementById('generateResult');
+            
+            if (!prompt) {
+                showResult(resultDiv, 'error', 'Please enter a prompt');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `<h3>Generated Target Name:</h3><p style="font-size: 1.2em; font-weight: bold;">${data.target_name}</p>`);
+                    loadLatestName();
+                } else {
+                    showResult(resultDiv, 'error', `<h3>Error</h3><p>${data.error}</p>`);
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', `<h3>Error</h3><p>${error.message}</p>`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Generate Target Name';
+            }
+        }
+        
+        async function verifyName() {
+            const candidateName = document.getElementById('candidateName').value.trim();
+            const btn = document.getElementById('verifyBtn');
+            const resultDiv = document.getElementById('verifyResult');
+            
+            if (!candidateName) {
+                showResult(resultDiv, 'error', 'Please enter a candidate name');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Verifying...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ candidate_name: candidateName })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const matchClass = data.match ? 'success' : 'error';
+                    const matchText = data.match ? 'MATCH' : 'NO MATCH';
+                    const confidencePercent = (data.confidence * 100).toFixed(1);
+                    
+                    let html = `
+                        <h3>Verification Result: <span style="font-size: 1.2em;">${matchText}</span></h3>
+                        <p><strong>Target Name:</strong> ${data.target_name}</p>
+                        <p><strong>Candidate Name:</strong> ${data.candidate_name}</p>
+                        <p><strong>Confidence:</strong> ${confidencePercent}%</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${confidencePercent}%">${confidencePercent}%</div>
+                        </div>
+                        <p><strong>Explanation:</strong> ${data.explanation}</p>
+                    `;
+                    
+                    showResult(resultDiv, matchClass, html);
+                } else {
+                    showResult(resultDiv, 'error', `<h3>Error</h3><p>${data.error}</p>`);
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', `<h3>Error</h3><p>${error.message}</p>`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Verify Name';
+            }
+        }
+        
+        async function loadLatestName() {
+            try {
+                const response = await fetch('/api/latest');
+                const data = await response.json();
+                
+                const displayDiv = document.getElementById('latestNameDisplay');
+                const nameSpan = document.getElementById('latestName');
+                
+                if (data.target_name) {
+                    nameSpan.textContent = data.target_name;
+                    displayDiv.style.display = 'block';
+                } else {
+                    displayDiv.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading latest name:', error);
+            }
+        }
+        
+        function showResult(element, type, content) {
+            element.className = `result show ${type}`;
+            element.innerHTML = content;
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('prompt').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateName();
+            }
+        });
+        
+        document.getElementById('candidateName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                verifyName();
+            }
+        });
+    </script>
+</body>
+</html>
+
